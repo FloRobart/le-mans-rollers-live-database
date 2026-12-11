@@ -1,0 +1,52 @@
+# Development only: the database on 127.0.0.1, and dbmate working on the local db/ folder.
+# The API in development reaches the database through the le-mans-roller-live-net network created here.
+
+services:
+  le-mans-roller-live-database:
+    image: postgres:18
+    environment:
+      POSTGRES_DB: ${DB_NAME:?DB_NAME must be set}
+      POSTGRES_USER: ${DB_USER:?DB_USER must be set}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-postgres}
+    volumes:
+      - db_data:/var/lib/postgresql
+    ports:
+      - 127.0.0.1:${DB_PORT:-5432}:5432
+    networks:
+      - le-mans-roller-live-net
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      # Through TCP, because during its initialization PostgreSQL only listens on the socket
+      test: ["CMD", "pg_isready", "--host=127.0.0.1", "--username=${DB_USER}", "--dbname=${DB_NAME}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+      start_period: 60s
+
+  # dbmate with the local db/ folder mounted
+  # Default command: apply the pending migrations and regenerate db/schema.sql
+  le-mans-roller-live-migrate:
+    image: ghcr.io/amacneil/dbmate:2.36.0
+    environment:
+      DATABASE_URL: postgres://${DB_USER}:${DB_PASSWORD:-postgres}@le-mans-roller-live-database:5432/${DB_NAME}?sslmode=disable
+    command: ["--wait", "up"]
+    volumes:
+      - ./db:/db
+    depends_on:
+      le-mans-roller-live-database:
+        condition: service_healthy
+    networks:
+      - le-mans-roller-live-net
+    # The owner of the files of the repository, so that the regenerated db/schema.sql stays editable
+    user: "${HOST_UID:-1000}:${HOST_GID:-1000}"
+
+volumes:
+  db_data:
+    name: ${DB_VOLUME_NAME:-le_mans_roller_live_db_data_dev}
+
+networks:
+  # Joined by docker-compose.dev.yml of le-mans-roller-live-api: "name" keeps it the same for both repositories
+  le-mans-roller-live-net:
+    name: le-mans-roller-live-net
+    driver: bridge
