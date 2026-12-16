@@ -1,6 +1,6 @@
 -- ============================================
 -- Migration: 20261211100000_baseline
--- Description: Initial schema of the Le Mans Roller Live database:
+-- Description: Initial schema of the Le Mans Rollers Live database:
 --              the favorites of the users, and the results of every
 --              edition of the event, kept year by year. The API saves
 --              the live results in these tables, and reads the results

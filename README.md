@@ -1,12 +1,12 @@
-# Le Mans Roller Live — Base de données
+# Le Mans Rollers Live — Base de données
 
-Ce dépôt contient **tout ce qui concerne la base de données** de Le Mans Roller Live :
+Ce dépôt contient **tout ce qui concerne la base de données** de Le Mans Rollers Live :
 
 - les migrations du schéma PostgreSQL, gérées avec [dbmate](https://github.com/amacneil/dbmate) ;
-- l'image Docker de migrations `florobart/le-mans-roller-live-migrations` ;
+- l'image Docker de migrations `florobart/le-mans-rollers-live-migrations` ;
 - les fichiers Docker Compose pour lancer la base en développement et en production.
 
-L'API (`le-mans-roller-live-api`) ne contient rien sur la base : elle s'y connecte par un réseau Docker. En production, c'est le réseau interne `le-mans-roller-live-database-net`, déclaré à l'identique dans les deux dépôts ; en développement, c'est `le-mans-roller-live-net`, créé par `docker-compose.dev.yml`.
+L'API (`le-mans-rollers-live-api`) ne contient rien sur la base : elle s'y connecte par un réseau Docker. En production, c'est le réseau interne `le-mans-rollers-live-database-net`, déclaré à l'identique dans les deux dépôts ; en développement, c'est `le-mans-rollers-live-net`, créé par `docker-compose.dev.yml`.
 
 # Table des matières
 
@@ -35,7 +35,7 @@ Les colonnes sont décrites dans les migrations, et l'état complet du schéma d
 # Structure
 
 ```
-le-mans-roller-live-database/
+le-mans-rollers-live-database/
 ├── db/
 │   ├── migrations/          ← une migration = un fichier, horodaté, immuable
 │   └── schema.sql           ← état complet de la base, généré par dbmate (ne pas modifier à la main)
@@ -55,8 +55,8 @@ le-mans-roller-live-database/
 - Chaque changement de schéma est un **fichier de migration** dans `db/migrations/`. Il contient une section `up` (appliquer) et une section `down` (annuler).
 - dbmate enregistre les migrations appliquées dans la table `schema_migrations`. `dbmate up` n'exécute **que** celles qui manquent, dans l'ordre de leur horodatage.
 - Chaque migration est exécutée dans une transaction : si elle échoue, rien n'est appliqué.
-- En production, l'API ne se connecte pas avec le propriétaire de la base, mais avec le rôle `le_mans_roller_live_api`, qui peut seulement lire et écrire les lignes des tables : ni modifier le schéma, ni toucher à la table `schema_migrations`. Une injection SQL dans l'API ne pourrait donc ni modifier le schéma ni exécuter de code sur le serveur.
-- Le service ponctuel `le-mans-roller-live-api-role` crée ce rôle, lui donne ses droits et applique le mot de passe de `secrets/api_db_password`. Il tourne à chaque déploiement, après les migrations : une nouvelle table est donc accessible à l'API sans rien faire de plus.
+- En production, l'API ne se connecte pas avec le propriétaire de la base, mais avec le rôle `le_mans_rollers_live_api`, qui peut seulement lire et écrire les lignes des tables : ni modifier le schéma, ni toucher à la table `schema_migrations`. Une injection SQL dans l'API ne pourrait donc ni modifier le schéma ni exécuter de code sur le serveur.
+- Le service ponctuel `le-mans-rollers-live-api-role` crée ce rôle, lui donne ses droits et applique le mot de passe de `secrets/api_db_password`. Il tourne à chaque déploiement, après les migrations : une nouvelle table est donc accessible à l'API sans rien faire de plus.
 
 # Règles à respecter
 
@@ -84,20 +84,20 @@ Démarrer la base et appliquer toutes les migrations :
 docker compose -f docker-compose.dev.yml up -d
 ```
 
-`le-mans-roller-live-migrate` applique les migrations, régénère `db/schema.sql`, puis s'arrête. La base reste accessible sur `127.0.0.1:${DB_PORT}`, et l'API en développement la joint via le réseau `le-mans-roller-live-net`, avec `DB_HOST=le-mans-roller-live-database`.
+`le-mans-rollers-live-migrate` applique les migrations, régénère `db/schema.sql`, puis s'arrête. La base reste accessible sur `127.0.0.1:${DB_PORT}`, et l'API en développement la joint via le réseau `le-mans-rollers-live-net`, avec `DB_HOST=le-mans-rollers-live-database`.
 
 Commandes dbmate utiles (aucune installation nécessaire, tout passe par Docker) :
 
 ```bash
-docker compose -f docker-compose.dev.yml run --rm le-mans-roller-live-migrate status
+docker compose -f docker-compose.dev.yml run --rm le-mans-rollers-live-migrate status
 ```
 
 ```bash
-docker compose -f docker-compose.dev.yml run --rm le-mans-roller-live-migrate up
+docker compose -f docker-compose.dev.yml run --rm le-mans-rollers-live-migrate up
 ```
 
 ```bash
-docker compose -f docker-compose.dev.yml run --rm le-mans-roller-live-migrate rollback
+docker compose -f docker-compose.dev.yml run --rm le-mans-rollers-live-migrate rollback
 ```
 
 - `status` : liste les migrations appliquées et en attente.
@@ -115,7 +115,7 @@ docker compose -f docker-compose.dev.yml down -v
 1. Générer le fichier (le nom décrit le changement, en anglais, en snake_case) :
 
     ```bash
-    docker compose -f docker-compose.dev.yml run --rm le-mans-roller-live-migrate new add_club_to_teams
+    docker compose -f docker-compose.dev.yml run --rm le-mans-rollers-live-migrate new add_club_to_teams
     ```
 
     dbmate crée `db/migrations/<horodatage>_add_club_to_teams.sql`.
@@ -134,11 +134,11 @@ docker compose -f docker-compose.dev.yml down -v
 4. Adapter l'API si nécessaire (repositories, schémas zod...).
 5. Commiter la migration **et** `db/schema.sql`. Le diff de `schema.sql` montre l'effet réel du changement.
 
-Une nouvelle table n'a pas besoin de `GRANT` pour l'API : `le-mans-roller-live-api-role` lui donne ses droits au déploiement suivant.
+Une nouvelle table n'a pas besoin de `GRANT` pour l'API : `le-mans-rollers-live-api-role` lui donne ses droits au déploiement suivant.
 
 # Publier l'image de migrations
 
-L'image `florobart/le-mans-roller-live-migrations` contient dbmate et toutes les migrations. Au démarrage, elle applique les migrations en attente, puis s'arrête.
+L'image `florobart/le-mans-rollers-live-migrations` contient dbmate et toutes les migrations. Au démarrage, elle applique les migrations en attente, puis s'arrête.
 
 **Automatiquement (GitHub Actions)** : à chaque merge sur `main`, la CI teste les migrations sur une base vide, puis publie l'image sur Docker Hub et GHCR avec les tags `<version>` et `latest`.
 
@@ -147,16 +147,16 @@ Les secrets `DOCKERHUB_USERNAME` et `DOCKERHUB_TOKEN` doivent être configurés 
 **À la main** :
 
 ```bash
-docker build -t florobart/le-mans-roller-live-migrations:1.0.0 -t florobart/le-mans-roller-live-migrations:latest .
+docker build -t florobart/le-mans-rollers-live-migrations:1.0.0 -t florobart/le-mans-rollers-live-migrations:latest .
 ```
 
 ```bash
-docker push --all-tags florobart/le-mans-roller-live-migrations
+docker push --all-tags florobart/le-mans-rollers-live-migrations
 ```
 
 # Déployer en production
 
-En production, `le-mans-roller-live-wrapper` déploie ce dépôt avec le reste de l'écosystème : il crée les secrets, sauvegarde la base, applique les migrations, puis démarre l'API. Voir son README.
+En production, `le-mans-rollers-live-wrapper` déploie ce dépôt avec le reste de l'écosystème : il crée les secrets, sauvegarde la base, applique les migrations, puis démarre l'API. Voir son README.
 
 Cette section décrit comment lancer ce dépôt seul, depuis le dossier contenant son `docker-compose.yml` et son `.env`.
 
@@ -176,10 +176,10 @@ Prérequis, à préparer une seule fois :
     - `secrets/migrations.env` : une seule ligne, avec le mot de passe encodé pour une URL :
 
         ```
-        DATABASE_URL=postgres://<DB_USER>:<DB_PASSWORD>@le-mans-roller-live-database:5432/<DB_NAME>?sslmode=disable
+        DATABASE_URL=postgres://<DB_USER>:<DB_PASSWORD>@le-mans-rollers-live-database:5432/<DB_NAME>?sslmode=disable
         ```
 
-    - `secrets/api_db_password` : le mot de passe du rôle `le_mans_roller_live_api` de l'API, seul dans le fichier, avec des lettres et des chiffres uniquement.
+    - `secrets/api_db_password` : le mot de passe du rôle `le_mans_rollers_live_api` de l'API, seul dans le fichier, avec des lettres et des chiffres uniquement.
 
     Le dossier protège les fichiers sur l'hôte. Les fichiers restent lisibles, car les conteneurs les lisent avec un utilisateur non-root :
 
@@ -193,10 +193,10 @@ Prérequis, à préparer une seule fois :
 
 Déploiement :
 
-1. Sauvegarder la base. Sans les droits, qui nomment le rôle de l'API : il n'existe pas encore dans une base vide, et la restauration échouerait. `le-mans-roller-live-api-role` les redonne au déploiement suivant :
+1. Sauvegarder la base. Sans les droits, qui nomment le rôle de l'API : il n'existe pas encore dans une base vide, et la restauration échouerait. `le-mans-rollers-live-api-role` les redonne au déploiement suivant :
 
     ```bash
-    docker compose exec le-mans-roller-live-database pg_dump --no-privileges -U <DB_USER> -d <DB_NAME> > backup_$(date +%F).sql
+    docker compose exec le-mans-rollers-live-database pg_dump --no-privileges -U <DB_USER> -d <DB_NAME> > backup_$(date +%F).sql
     ```
 
 2. Récupérer les images. La dernière release est prise par défaut ; pour une autre version, la définir dans `MIGRATIONS_VERSION` :
@@ -205,7 +205,7 @@ Déploiement :
     docker compose pull
     ```
 
-3. Démarrer. La base démarre, puis `le-mans-roller-live-migrate` applique **uniquement** les migrations manquantes et s'arrête. `le-mans-roller-live-api-role` donne ensuite au rôle de l'API ses droits et son mot de passe, puis s'arrête à son tour :
+3. Démarrer. La base démarre, puis `le-mans-rollers-live-migrate` applique **uniquement** les migrations manquantes et s'arrête. `le-mans-rollers-live-api-role` donne ensuite au rôle de l'API ses droits et son mot de passe, puis s'arrête à son tour :
 
     ```bash
     docker compose up -d
@@ -218,15 +218,15 @@ Déploiement :
     ```
 
     ```bash
-    docker compose logs le-mans-roller-live-migrate le-mans-roller-live-api-role
+    docker compose logs le-mans-rollers-live-migrate le-mans-rollers-live-api-role
     ```
 
-5. Déployer ensuite l'API, depuis son propre dossier, avec `DB_USER=le_mans_roller_live_api` et le mot de passe de `secrets/api_db_password`.
+5. Déployer ensuite l'API, depuis son propre dossier, avec `DB_USER=le_mans_rollers_live_api` et le mot de passe de `secrets/api_db_password`.
 
-S'il n'y a aucune migration en attente, `le-mans-roller-live-migrate` ne fait rien. On peut relancer `docker compose up -d` autant de fois que nécessaire.
+S'il n'y a aucune migration en attente, `le-mans-rollers-live-migrate` ne fait rien. On peut relancer `docker compose up -d` autant de fois que nécessaire.
 
 # En cas de problème
 
-- **La migration échoue** : elle est annulée (transaction), la base reste dans son état précédent et `le-mans-roller-live-migrate` se termine en erreur (`Exited (1)`). Ne pas déployer la nouvelle API. Corriger avec une nouvelle migration, publier une nouvelle image, redéployer.
+- **La migration échoue** : elle est annulée (transaction), la base reste dans son état précédent et `le-mans-rollers-live-migrate` se termine en erreur (`Exited (1)`). Ne pas déployer la nouvelle API. Corriger avec une nouvelle migration, publier une nouvelle image, redéployer.
 - **La migration passe mais elle est fausse** : écrire une nouvelle migration corrective. En dernier recours, restaurer la sauvegarde.
 - **Le `rollback` est réservé au développement.** En production, on corrige vers l'avant.
