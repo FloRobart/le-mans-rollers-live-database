@@ -29,6 +29,9 @@ L'API (`le-mans-rollers-live-api`) ne contient rien sur la base : elle s'y conne
 | `races` | Courses de chaque édition (14H, 6H...). |
 | `teams` | Classement de chaque équipe, édition par édition. |
 | `laps` | Tours de chaque équipe, édition par édition. |
+| `live_edition` | Réglages de l'édition en direct, modifiés par un administrateur depuis l'application. Une seule ligne, aucune tant que rien n'a été modifié. |
+
+Les résultats de l'édition 2026 sont ajoutés par la migration `20261222220000_seed_edition_2026.sql` : la base les contient dès sa création. Les éditions suivantes sont enregistrées par l'API pendant la course.
 
 Les colonnes sont décrites dans les migrations, et l'état complet du schéma dans `db/schema.sql`.
 
@@ -67,7 +70,7 @@ le-mans-rollers-live-database/
 - **Changements destructifs en deux temps** (supprimer ou renommer une colonne utilisée par l'API) :
   1. déployer une API qui n'utilise plus la colonne ;
   2. déployer ensuite la migration qui la supprime.
-- **Pas de données de test dans les migrations.** Seules les données de référence indispensables au fonctionnement y ont leur place.
+- **Pas de données de test dans les migrations.** Seules y ont leur place les données de référence indispensables au fonctionnement, et les vrais résultats d'une édition que RaceResult ne fournit plus (2026).
 - **Faire une sauvegarde avant chaque déploiement** en production.
 
 # Développement
